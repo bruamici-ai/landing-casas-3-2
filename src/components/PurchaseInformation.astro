@@ -1,0 +1,47 @@
+<details class="purchase-info">
+  <summary><span aria-hidden="true">+</span> Información</summary>
+  <slot />
+  <dl>
+    <div>
+      <dt>Disponibilidad de productos</dt>
+      <dd>Hacemos lo posible por completar tu lista. Como cada comercio maneja su stock, no podemos garantizar que encontremos todo ni hacernos cargo de los faltantes del comercio.</dd>
+    </div>
+    <div>
+      <dt>Sustituciones</dt>
+      <dd>Si falta un producto, buscamos una alternativa de características similares. El reemplazo puede costar más que el producto que elegiste.</dd>
+    </div>
+    <div>
+      <dt>Productos no disponibles</dt>
+      <dd>Si no encontramos un reemplazo adecuado, no compramos ese producto ni te lo cobramos.</dd>
+    </div>
+  </dl>
+</details>
+
+<style>
+  .purchase-info { margin-top: 12px; border-top: 1px solid var(--line, #2d252324); }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--olive, #661a30);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  summary span { font-size: 21px; line-height: 1; }
+  details[open] summary span { transform: rotate(45deg); }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px 28px;
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  dt { font-weight: 800; }
+  dd { margin: 4px 0 0; color: var(--muted, #635751); }
+</style>

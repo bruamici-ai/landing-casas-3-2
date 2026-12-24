@@ -37,12 +37,18 @@ for (const [casa, idioma] of [['parque', 'pt'], ['avellaneda', 'en'], ['parque',
     assert.equal(await evaluate("document.querySelector('.guest-guide').dataset.guide"), casa);
     assert.equal(await evaluate("document.querySelector('[data-greeting]').childElementCount"), 0);
     await evaluate("document.querySelector('.check-item input').click();document.querySelector('[data-reveal$=wifi]').click()");
+    assert.equal(await evaluate("document.querySelector('.purchase-info').open"), false);
+    await evaluate("document.querySelector('.purchase-info summary').click()");
     for (const [lang, title, hello, wifi, month, today] of [
       ['pt','Boas-vindas','Olá','Ocultar Wi-Fi','dezembro','Hoje'],
       ['es','Bienvenidos','Hola','Ocultar Wi-Fi','diciembre','Hoy'],
       ['en','Welcome','Hello','Hide Wi-Fi','December','Today'],
     ]) {
       await change(lang);
+      const info = await evaluate("document.querySelector('.purchase-info[open]').innerText");
+      assert.ok(info.includes('10%') && info.includes('25%'));
+      assert.ok(info.includes({ es:'puede costar más', pt:'pode custar mais', en:'may cost more' }[lang]));
+      assert.ok(info.includes({ es:'ni te lo cobramos', pt:'você não paga', en:'won’t be charged' }[lang]));
       assert.equal(await evaluate("document.querySelector('[data-portal] h1').textContent"), title);
       assert.equal(await evaluate("document.querySelector('[data-greeting]').textContent"), hello + ', ' + stay.nombre);
       assert.equal(await evaluate("document.querySelector('[data-reveal$=wifi]').textContent"), wifi);

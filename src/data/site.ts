@@ -45,6 +45,11 @@ export const commonPenalties = [
   { reason: 'Incumplimientos vinculados a mascotas', amount: '50 a 100 USD o costo real' }
 ];
 
+export const purchaseRates = [
+  { name: 'Compra programada', fee: '10%', timing: 'Pedila con 7 días o más de anticipación al check-in.' },
+  { name: 'Compra Express', fee: '25%', timing: 'Si faltan menos de 7 días para el check-in, está sujeta a disponibilidad.' },
+];
+
 export const services = [
   {
     slug: 'traslados',
@@ -59,8 +64,8 @@ export const services = [
     status: 'active',
     statusLabel: 'Disponible a coordinar',
     title: 'Compras previas',
-    short: 'Llegar y tener resuelto lo importante.',
-    body: 'Podemos dejar en la casa lena, hielo, agua, cerveza, vino y basicos de supermercado. Se compra en Carrefour y se cobra ticket mas 10% por coordinacion.'
+    short: 'Dejamos la compra lista en la casa. El cargo por el servicio se suma al ticket de Carrefour.',
+    body: purchaseRates.map(rate => `${rate.name} (${rate.fee}) · ${rate.timing}`).join(' ')
   },
   {
     slug: 'degustaciones',

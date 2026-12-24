@@ -1,6 +1,6 @@
 ---
-import { services } from '../data/site';
-import { site } from '../data/site';
+import { purchaseRates, services, site } from '../data/site';
+import PurchaseInformation from './PurchaseInformation.astro';
 
 const { context = 'house', limit = context === 'stay' ? 20 : 8, houseName = '' } = Astro.props;
 const serviceContact = 'Bruno';
@@ -25,6 +25,13 @@ const visibleServices = services.filter((service) => service.status !== 'draft')
             <div class="service-offer__topline"><span>{service.statusLabel}</span></div>
             <h3>{service.title}</h3>
             <p>{service.short}</p>
+            {service.slug === 'compras-previas' && (
+              <PurchaseInformation>
+                {purchaseRates.map(rate => (
+                  <p class="purchase-rate"><strong>{rate.name}</strong> · {rate.fee}<br />{rate.timing}</p>
+                ))}
+              </PurchaseInformation>
+            )}
             {upcoming ? (
               <span class="service-offer__link">Estamos preparándolo</span>
             ) : (
@@ -74,6 +81,9 @@ const visibleServices = services.filter((service) => service.status !== 'draft')
   .service-offers__head p,.service-offer p { margin:0; color:var(--muted); line-height:1.65; }
   .service-offers__grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
   .service-offer { min-height:190px; display:flex; flex-direction:column; padding:18px; border:1px solid var(--line,rgba(45,37,35,.12)); border-radius:18px; background:rgba(255,255,255,.76); }
+  .service-offers__grid:has(:global(.purchase-info[open])) { align-items:start; }
+  .service-offer .purchase-rate { font-size:15px; margin-top:10px; }
+  .purchase-rate strong { color:var(--text); }
   .service-offer.upcoming { background:#f4f0ea; }
   .service-offer__topline { margin-bottom:20px; color:var(--olive); font-size:10px; font-weight:850; letter-spacing:.07em; line-height:1.25; text-transform:uppercase; }
   .service-offer.upcoming .service-offer__topline { color:var(--muted); }

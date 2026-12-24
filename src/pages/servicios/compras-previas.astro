@@ -1,28 +1,29 @@
 ---
 import ServicePage from '../../components/ServicePage.astro';
-import { site } from '../../data/site';
+import PurchaseInformation from '../../components/PurchaseInformation.astro';
+import { purchaseRates, site } from '../../data/site';
 
 const whatsappNumber = site.whatsapp;
 
 const items = [
-  { label: 'Lena', value: 'lena' },
+  { label: 'Leña', value: 'leña' },
   { label: 'Hielo', value: 'hielo' },
   { label: 'Bidones de agua', value: 'bidones de agua' },
   { label: 'Cajas de cerveza', value: 'cajas de cerveza' },
   { label: 'Vino', value: 'vino' },
-  { label: 'Carbon', value: 'carbon' },
+  { label: 'Carbón', value: 'carbón' },
   { label: 'Gaseosas', value: 'gaseosas' },
   { label: 'Snacks', value: 'snacks' },
-  { label: 'Desayuno basico', value: 'desayuno basico' },
+  { label: 'Desayuno básico', value: 'desayuno básico' },
   { label: 'Otro pedido', value: 'otro pedido' },
 ];
 ---
 
 <ServicePage
   title="Compras previas"
-  description="Servicio de compras previas para dejar lena, hielo, agua, cerveza, vino y basicos listos antes de la llegada."
+  description="Compras previas en Carrefour para tu estadía en Mendoza. Consultá las modalidades programada y Express y armá tu pedido antes del check-in."
   heading="Entrar a la casa y tener lo importante listo."
-  intro="Armamos una compra previa simple para que el grupo llegue con agua, hielo, bebidas, lena o basicos ya preparados en la casa."
+  intro="Elegí qué querés tener a mano cuando llegues. Podemos dejarte agua, hielo, bebidas, leña y otros básicos de supermercado."
   image="/services/compras-previas.jpg"
   imageAlt="Compras previas listas para la llegada"
   service="compras previas"
@@ -31,19 +32,21 @@ const items = [
   <section class="service-section">
     <div class="container purchase-intro">
       <article>
-        <p class="eyebrow">Como funciona</p>
+        <p class="eyebrow">Cómo funciona</p>
         <h2>Compramos en Carrefour y dejamos todo en la casa.</h2>
-        <p>
-          El servicio esta pensado para resolver lo practico antes del check-in: bebidas frias, agua,
-          hielo, lena o productos simples para no salir corriendo al supermercado apenas llegan.
-        </p>
+        <p>Al importe del ticket le sumamos un cargo por comprar, coordinar y dejar todo listo. El porcentaje depende de cuándo nos enviás tu pedido.</p>
       </article>
 
-      <div class="purchase-rule">
-        <span>Forma de cobro</span>
-        <strong>Ticket + 10%</strong>
-        <p>El ticket queda como referencia clara y se suma un 10% por compra, coordinacion y preparacion.</p>
-      </div>
+      <dl class="purchase-rule">
+        {purchaseRates.map(rate => (
+          <div>
+            <dt>{rate.name} <strong>{rate.fee}</strong></dt>
+            <dd>{rate.timing}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <PurchaseInformation />
     </div>
   </section>
 
@@ -73,7 +76,7 @@ const items = [
 
         <label class="notes">
           <span>Detalle opcional</span>
-          <textarea name="detalle" rows="4" placeholder="Cantidades, marcas, casa, fecha de llegada o algun pedido especial"></textarea>
+          <textarea name="detalle" rows="4" placeholder="Cantidades, marcas, casa, fecha de llegada o algún pedido especial"></textarea>
         </label>
 
         <a class="btn btn-primary picker-button" href={site.whatsappUrl('Hola Bruno, quiero consultar por compras previas.')} target="_blank" rel="noreferrer" data-purchase-whatsapp>
@@ -87,17 +90,17 @@ const items = [
     <div class="container service-grid">
       <article class="service-card">
         <strong>Pedido antes de llegar</strong>
-        <p>Cuanto antes este la lista, mas facil es dejar todo preparado para el check-in.</p>
+        <p>Cuanto antes nos pases tu lista, más fácil será dejar todo listo para el check-in.</p>
       </article>
 
       <article class="service-card">
         <strong>Compra verificable</strong>
-        <p>Se compra en Carrefour para mantener precios claros y un ticket de referencia.</p>
+        <p>El ticket de Carrefour te permite revisar los productos y sus precios.</p>
       </article>
 
       <article class="service-card">
         <strong>Preparado en casa</strong>
-        <p>Dejamos los productos en el lugar correspondiente: heladera, freezer, deposito o parrilla.</p>
+        <p>Guardamos cada producto donde corresponde, en la heladera, el freezer, el depósito o la parrilla.</p>
       </article>
     </div>
   </section>
@@ -140,13 +143,12 @@ const items = [
 <style>
   .purchase-intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+    grid-template-columns: minmax(0, 1fr) minmax(325px, 400px);
     gap: 20px;
-    align-items: stretch;
+    align-items: center;
   }
 
-  .purchase-intro article,
-  .purchase-rule,
+  .purchase-intro,
   .purchase-picker {
     padding: 28px;
     border: 1px solid var(--line);
@@ -164,39 +166,50 @@ const items = [
   }
 
   .purchase-intro p,
-  .purchase-picker p,
-  .purchase-rule p {
+  .purchase-picker p {
     margin: 0;
     color: var(--muted);
     line-height: 1.75;
   }
 
+  .purchase-intro > :global(.purchase-info) {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 6px;
+  }
+
   .purchase-rule {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    margin: 0;
+    padding: clamp(16px, 2.4vw, 26px);
+    border-radius: 18px;
     background: linear-gradient(135deg, var(--olive), var(--olive-dark));
     color: white;
   }
 
-  .purchase-rule span {
-    margin-bottom: 12px;
-    font-size: 12px;
+  .purchase-rule div + div {
+    border-top: 1px solid rgba(255,255,255,.3);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .purchase-rule dt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     font-weight: 800;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    opacity: .78;
   }
 
   .purchase-rule strong {
-    display: block;
-    margin-bottom: 10px;
-    font-size: clamp(38px, 5vw, 56px);
-    line-height: .9;
+    color: #f5dba6;
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1;
   }
 
-  .purchase-rule p {
-    color: rgba(255,255,255,.82);
+  .purchase-rule dd {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
   }
 
   .purchase-picker {
@@ -286,8 +299,7 @@ const items = [
       grid-template-columns: 1fr;
     }
 
-    .purchase-intro article,
-    .purchase-rule,
+    .purchase-intro,
     .purchase-picker {
       padding: 20px;
       border-radius: 22px;
@@ -299,8 +311,7 @@ const items = [
       gap: 12px;
     }
 
-    .purchase-intro article,
-    .purchase-rule,
+    .purchase-intro,
     .purchase-picker {
       padding: 18px;
       border-radius: 18px;
@@ -312,13 +323,8 @@ const items = [
     }
 
     .purchase-intro p,
-    .purchase-picker p,
-    .purchase-rule p {
+    .purchase-picker p {
       line-height: 1.55;
-    }
-
-    .purchase-rule strong {
-      font-size: 38px;
     }
 
     .purchase-picker {
