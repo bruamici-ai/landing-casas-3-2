@@ -22,6 +22,7 @@ const first = routes[0];
 </section>}
 
 <script>
+  import { currentLanguage } from '../client/stay-language.js';
   document.querySelectorAll<HTMLElement>('[data-neighborhood-map]').forEach(block => {
     // The loading guide can be visible before its private link is validated.
     if (block.closest('[data-loading]')) return;
@@ -29,10 +30,14 @@ const first = routes[0];
     if (!frame) return;
     const loadMap = () => {
       const url = new URL(frame.dataset.mapSrc || '');
+      url.searchParams.set('hl', currentLanguage());
       // Keep both pins visible on a narrow screen; Google's default can crop them.
       if (frame.clientWidth < 500) url.searchParams.set('z','15');
       if (frame.src !== url.href) frame.src = url.href;
     };
+    document.addEventListener('stay-language', () => {
+      if (frame.hasAttribute('src')) loadMap();
+    });
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         loadMap();

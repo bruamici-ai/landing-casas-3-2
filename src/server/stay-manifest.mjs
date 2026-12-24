@@ -1,3 +1,4 @@
+import { languageOf, locales, translate } from '../data/stay-copy.js';
 import { createHash } from 'node:crypto';
 
 export function stayManifestResponse(url) {
@@ -11,13 +12,15 @@ export function stayManifestResponse(url) {
   const token = url.searchParams.get('token') || '';
   if (!/^[A-Za-z0-9_-]{32,160}$/.test(token)) return new Response('{}', { status: 400, headers });
   // App IDs ignore fragments; distinguish stays without exposing the bearer in the ID.
+  const lang = languageOf(url.searchParams.get('lang'));
+  const title = translate('Mi estadía', lang);
   const id = createHash('sha256').update(token).digest('hex');
   return new Response(JSON.stringify({
     id: '/estadia?acceso=' + id,
-    name: 'Mi estadía · Experiencias Mendoza',
-    short_name: 'Mi estadía',
-    description: 'Tu acceso personal a la información de tu estadía.',
-    lang: 'es-AR',
+    name: title + ' · Experiencias Mendoza',
+    short_name: title,
+    description: translate('Tu acceso personal a la información de tu estadía.', lang),
+    lang: locales[lang],
     start_url: '/estadia?token=' + encodeURIComponent(token),
     scope: '/estadia',
     display: 'standalone',

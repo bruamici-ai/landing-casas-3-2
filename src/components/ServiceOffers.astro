@@ -3,6 +3,7 @@ import { services } from '../data/site';
 import { site } from '../data/site';
 
 const { context = 'house', limit = context === 'stay' ? 20 : 8, houseName = '' } = Astro.props;
+const serviceContact = 'Bruno';
 const visibleServices = services.filter((service) => service.status !== 'draft').slice(0, limit);
 ---
 
@@ -29,9 +30,10 @@ const visibleServices = services.filter((service) => service.status !== 'draft')
             ) : (
               <a
                 class="service-offer__link"
-                href={site.whatsappUrl(`Hola Bruno, quiero consultar por el servicio de ${service.title}${houseName ? ` para ${houseName}` : ''}. `)}
+                href={site.whatsappUrl(`Hola ${serviceContact}, quiero consultar por el servicio de ${service.title}${houseName ? ` para ${houseName}` : ''}. `)}
                 target="_blank"
                 rel="noreferrer"
+                data-service-contact={context === 'stay' ? serviceContact : undefined}
                 data-service-link={service.slug}
                 data-house-name={houseName}
               >

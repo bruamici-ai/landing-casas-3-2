@@ -35,7 +35,7 @@ const partners = commercialPartners.filter(partner => partner.status === 'active
           {partner.photos?.length > 0 && <div class="partner-gallery">
             {partner.photos.map(photo => <figure>
               <img src={photo.src} alt={photo.alt} width="1200" height="1600" loading="lazy" decoding="async" />
-              <figcaption><a href={photo.sourceUrl} target="_blank" rel="noreferrer" data-commerce={partner.id} data-commerce-action="maps">Foto: {photo.author} · Google Maps ↗</a></figcaption>
+              <figcaption><a href={photo.sourceUrl} target="_blank" rel="noreferrer" data-commerce={partner.id} data-commerce-action="maps"><span>Foto:</span> {photo.author} · Google Maps ↗</a></figcaption>
             </figure>)}
           </div>}
           {partner.voucher && <section class="partner-voucher">
@@ -56,7 +56,7 @@ const partners = commercialPartners.filter(partner => partner.status === 'active
               <section>
                 <span class="partner-category">{offer.label}</span><h4>{offer.title}</h4>
                 <p>{offer.description}</p><p class="partner-conditions">{offer.conditions}</p>
-                <a class="partner-button" href={site.whatsappUrl(`Hola ${guide.host.name}, te consulto por ${partner.name} para mi estadía en ${guide.house.name}. ${offer.message}`, guide.host.phone)} target="_blank" rel="noreferrer" data-commerce={partner.id} data-commerce-action={offer.action}>{offer.buttonLabel}</a>
+                <a class="partner-button" href={site.whatsappUrl(`Hola ${guide.host.name}, te consulto por ${partner.name} para mi estadía en ${guide.house.name}. ${offer.message}`, guide.host.phone)} target="_blank" rel="noreferrer" data-commerce={partner.id} data-commerce-action={offer.action} data-offer-message={offer.message}>{offer.buttonLabel}</a>
               </section>
             ))}
           </div>}

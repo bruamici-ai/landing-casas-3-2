@@ -289,6 +289,9 @@ const backupWa = site.whatsappUrl(`Hola ${guide.backupHost.name}, soy huésped d
 </main>
 
 <script>
+  import { renderCollectionStatus } from '../client/stay-language.js';
+  document.addEventListener('stay-language', renderCollectionStatus);
+  renderCollectionStatus();
   document.querySelectorAll('[data-reveal]').forEach((button) => {
     button.addEventListener('click', () => {
       // Mi estadía mantiene una guía de precarga y otra visible. Resolver el
@@ -312,22 +315,6 @@ const backupWa = site.whatsappUrl(`Hola ${guide.backupHost.name}, soy huésped d
     day: 'numeric'
   }).formatToParts(now);
   const dateParts = Object.fromEntries(mendozaDate.map((part) => [part.type, part.value]));
-  const weekdayIndexes: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  const day = weekdayIndexes[dateParts.weekday];
-  document.querySelectorAll('[data-collection-status]').forEach((status) => {
-    const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-    const collectionDays = [0, 1, 3, 4, 5];
-    const date = now.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Mendoza' });
-    const today = document.createElement('strong');
-    today.textContent = `Hoy ${dayNames[day]} ${date}`;
-    status.replaceChildren(today, document.createTextNode(
-      collectionDays.includes(day)
-        ? ': hay recolección. Sacá las bolsas entre las 21:00 y las 00:00.'
-        : ': no hay recolección. No saques bolsas a la calle. Planificá el retiro de los residuos antes del check-out: no debe quedar basura en la propiedad.'
-    ));
-    status.classList.add(collectionDays.includes(day) ? 'is-collection' : 'no-collection');
-  });
-
   const month = Number(dateParts.month) - 1;
   const currentSeason = month >= 4 && month <= 8 ? 'invierno' : 'verano';
   document.querySelectorAll('[data-season]').forEach((season) => {

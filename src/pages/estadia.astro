@@ -70,10 +70,20 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
       @keyframes companion-in { from { opacity:0; transform:translateY(24px) scale(.96); } }
       .loading-brand { padding:18px 16px; border-bottom:1px solid rgba(33,29,26,.1); background:#fffdf9; }
       .loading-brand-inner { width:min(100%,1120px); margin:auto; display:flex; justify-content:space-between; align-items:center; gap:18px; }
+      .stay-language { min-height:40px; padding:6px 10px; border:1px solid #b8843d; border-radius:18px; color:var(--malbec); background:#fffdf9; font:700 13px 'Plus Jakarta Sans',sans-serif; }
+      .stay-language:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+      [data-portal] .loading-brand-inner { padding-right:225px; flex-wrap:wrap; gap:10px; }
+      [data-portal] .loading-brand-inner > span:first-child { margin-right:auto; }
+      @media(max-width:760px) {
+        [data-portal] .loading-brand-inner { padding-right:0; flex-direction:column; align-items:flex-start; }
+        [data-portal] .loading-brand-inner :global(.em-brand) { max-width:46%; }
+        [data-portal] .loading-brand { padding:12px; }
+        .stay-language { max-width:46%; }
+        .loading-brand-inner > span:not(.em-brand) { display:none; }
+      }
       .loading-brand strong { font-size:17px; }
       .loading-brand-inner > span:not(.em-brand) { color:#756d65; font-size:13px; font-weight:700; }
       @media(max-width:700px){
-        .loading-brand-inner > span:not(.em-brand){display:none}
         .stay-companion { right:12px; bottom:max(12px,env(safe-area-inset-bottom)); width:calc(100vw - 24px); border-radius:18px; }
         .companion-toggle { padding:14px 16px; }
         .companion-name { font-size:17px; }
@@ -82,7 +92,7 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
       }
     </style>
   </head>
-  <body data-api-base={apiBase}>
+  <body data-api-base={apiBase} data-stay-config={JSON.stringify({ umamiScriptUrl, umamiWebsiteId, umamiEnvironment, analyticsCommerceNames })}>
     <div data-loading aria-live="polite" aria-busy="true">
       <div class="loading-brand">
         <div class="loading-brand-inner"><BrandLogo size="sm" showTagline={false}/><span>Mi estadía</span></div>
@@ -96,7 +106,17 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
     </section>
 
     <div data-portal hidden>
-      <header class="loading-brand"><div class="loading-brand-inner"><BrandLogo size="sm" showTagline={false}/><span>Mi estadía</span></div></header>
+      <header class="loading-brand">
+        <div class="loading-brand-inner">
+          <BrandLogo size="sm" showTagline={false}/>
+          <span>Mi estadía</span>
+          <select class="stay-language" data-stay-language aria-label="Idioma">
+            <option value="es" lang="es">Español</option>
+            <option value="pt" lang="pt-BR">Português</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+      </header>
       <aside class="stay-companion" data-stay-companion data-expanded="false" aria-label="Información de tu estadía">
         <button class="companion-toggle" type="button" data-companion-toggle aria-expanded="false">
           <span class="companion-copy"><span class="companion-label" data-phase-label>Tu estadía</span><strong class="companion-name" data-greeting></strong></span>
@@ -114,7 +134,10 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
     </div>
 
     <StayInstall />
-    <script define:vars={{ apiBase, umamiScriptUrl, umamiWebsiteId, umamiEnvironment, analyticsCommerceNames }}>
+    <script>
+      import { dayNumber, prepareLanguage } from '../client/stay-language.js';
+      const apiBase = document.body.dataset.apiBase;
+      const { umamiScriptUrl, umamiWebsiteId, umamiEnvironment, analyticsCommerceNames } = JSON.parse(document.body.dataset.stayConfig || '{}');
       const loading = document.querySelector('[data-loading]');
       const error = document.querySelector('[data-error]');
       const portal = document.querySelector('[data-portal]');
@@ -139,41 +162,6 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
         const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
         return `${values.year}-${values.month}-${values.day}`;
       };
-      const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
-      const displayDate = (iso) => new Intl.DateTimeFormat('es-AR', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(`${iso}T12:00:00Z`));
-      const syncServiceLinks = (stay) => {
-        const wrapper = document.querySelector(`[data-guide-wrapper="${stay.casa}"]`);
-        wrapper?.querySelectorAll('[data-service-link]').forEach((link) => {
-          const serviceTitle = link.closest('.service-offer')?.querySelector('h3')?.textContent?.trim() || 'un servicio';
-          const houseName = link.dataset.houseName || stay.casa;
-          const message = [
-            `Hola Bruno, soy ${stay.nombre}. Quiero consultar por el servicio de ${serviceTitle}.`,
-            '',
-            `Casa: ${houseName}`,
-            `Check-in: ${displayDate(stay.check_in)}`,
-            `Check-out: ${displayDate(stay.check_out)}`,
-            '',
-            'Detalle:',
-            '-'
-          ].join('\\n');
-          const url = new URL(link.href);
-          url.searchParams.set('text', message);
-          link.href = url.href;
-        });
-      };
-      const phaseCopy = (today, checkIn, checkOut) => {
-        const current = dayNumber(today), arrival = dayNumber(checkIn), departure = dayNumber(checkOut);
-        if (current < arrival) {
-          const days = arrival - current;
-          return ['Antes de tu llegada', days === 1 ? 'Falta 1 día para recibirte.' : `Faltan ${days} días para recibirte.`];
-        }
-        if (current === arrival) return ['Día de llegada', 'Hoy te esperamos. Tené a mano la dirección y las indicaciones de acceso.'];
-        if (current === departure - 1) return ['Antes de la salida', 'Mañana es tu check-out. Revisá el checklist y las indicaciones de llaves y residuos.'];
-        if (current === departure) return ['Día de salida', 'Hoy es tu check-out. La salida es hasta las 10:00.'];
-        if (current > departure) return ['Estadía finalizada', 'Gracias por habernos elegido. Esperamos que hayas disfrutado Mendoza.'];
-        return ['Durante tu estadía', 'Encontrá aquí el Wi-Fi y toda la información para disfrutar la casa.'];
-      };
-
       let openingRequest = null;
       const recordPortalOpening = (stay) => {
         if (openingRequest || stay.test_only || searchParams.get('revision') === '1') return;
@@ -395,6 +383,7 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
 
       const showError = () => { loading.hidden = true; portal.hidden = true; error.hidden = false; };
 
+      const languageReady = prepareLanguage(token, searchParams.has('revision'));
       if (!token || !/^[A-Za-z0-9_-]{32,160}$/.test(token)) {
         showError();
       } else {
@@ -402,7 +391,7 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
         const coldStartQuery = isLocalAudit ? '?simulate_cold_start=8' : '';
         fetch(`${apiBase}/estadia/${encodeURIComponent(token)}${coldStartQuery}`, { headers:{ Accept:'application/json' }, credentials:'omit', cache:'no-store' })
           .then((response) => { if (!response.ok) throw new Error('unavailable'); return response.json(); })
-          .then((stay) => {
+          .then(async (stay) => {
             if (!['parque','avellaneda'].includes(stay.casa)) throw new Error('unavailable');
             try { localStorage.setItem(`estadia-house:${token}`, stay.casa); } catch {}
             if (!searchParams.has('casa')) {
@@ -410,13 +399,7 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
               currentUrl.searchParams.set('casa', stay.casa);
               history.replaceState(null, '', currentUrl);
             }
-            const [label, message] = phaseCopy(localIsoDate(stay.timezone), stay.check_in, stay.check_out);
-            document.querySelector('[data-phase-label]').textContent = label;
-            document.querySelector('[data-phase-message]').textContent = message;
-            document.querySelector('[data-greeting]').textContent = `Hola, ${stay.nombre}`;
-            document.querySelector('[data-check-in]').textContent = displayDate(stay.check_in);
-            document.querySelector('[data-check-out]').textContent = displayDate(stay.check_out);
-            syncServiceLinks(stay);
+            const applyLanguage = await languageReady;
             const expanded = window.matchMedia('(min-width:701px)').matches;
             companion.dataset.expanded = String(expanded);
             companionToggle.setAttribute('aria-expanded', String(expanded));
@@ -427,6 +410,7 @@ const analyticsCommerceNames = Object.fromEntries(commercialPartners.filter(part
             // Quitamos la guía de precarga para no dejar IDs duplicados. Si la
             // precarga permanece en el DOM, los anclajes del menú pueden
             // apuntar a la copia oculta en lugar de la guía visible.
+            applyLanguage(stay, () => localIsoDate(stay.timezone));
             loading.remove();
             portal.hidden = false;
             recordPortalOpening(stay);
